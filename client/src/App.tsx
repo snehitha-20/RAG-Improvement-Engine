@@ -1,4 +1,4 @@
-import { LayoutDashboard, Database, Activity, FileText } from "lucide-react";
+import { LayoutDashboard, Database, Activity, FileText, AlertCircle, Lightbulb } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { Route, Switch } from "wouter";
 import { REPORT_DATA } from "@/data/reportData";
@@ -105,6 +105,39 @@ function Dashboard() {
               </li>
             </ul>
           </div>
+        </div>
+      </div>
+
+      <div className="mt-12 space-y-6">
+        <h2 className="text-3xl font-serif font-medium text-foreground">Solving Paper Limitations with RAG</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {REPORT_DATA.limitations.map((item, idx) => (
+            <motion.div 
+              key={idx}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.05 }}
+              className="p-6 bg-card border border-border rounded-xl shadow-sm hover:border-primary/30 transition-colors group"
+            >
+              <h3 className="font-serif text-lg text-primary mb-3 group-hover:translate-x-1 transition-transform">{item.paper}</h3>
+              <div className="space-y-4">
+                <div className="flex gap-3">
+                  <AlertCircle size={18} className="text-amber-500 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Core Limitation</p>
+                    <p className="text-sm text-foreground/80 leading-relaxed">{item.limitation}</p>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <Lightbulb size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">RAG Solution</p>
+                    <p className="text-sm text-emerald-900 leading-relaxed font-medium">{item.solution}</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </div>
