@@ -1,12 +1,12 @@
-import { LayoutDashboard, Database, Activity, FileText, AlertCircle, Lightbulb, Search, Bot, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Database, Activity, FileText } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { Route, Switch } from "wouter";
 import { REPORT_DATA } from "@/data/reportData";
 import { ComparisonCard } from "@/components/ComparisonCard";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import generatedImage from '@assets/generated_images/system_architecture_diagram_of_a_hybrid_retrieval_augmented_generation_system.png';
-import { motion, AnimatePresence } from "framer-motion";
-import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import React, { useState } from "react";
 
 const METRICS_DATA = [
   { name: 'Precision@5', baseline: REPORT_DATA.metrics.precision.baseline, improved: REPORT_DATA.metrics.precision.improved },
@@ -105,39 +105,6 @@ function Dashboard() {
               </li>
             </ul>
           </div>
-        </div>
-      </div>
-
-      <div className="mt-12 space-y-6">
-        <h2 className="text-3xl font-serif font-medium text-foreground">Solving Paper Limitations with RAG</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {REPORT_DATA.limitations.map((item, idx) => (
-            <motion.div 
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.05 }}
-              className="p-6 bg-card border border-border rounded-xl shadow-sm hover:border-primary/30 transition-colors group"
-            >
-              <h3 className="font-serif text-lg text-primary mb-3 group-hover:translate-x-1 transition-transform">{item.paper}</h3>
-              <div className="space-y-4">
-                <div className="flex gap-3">
-                  <AlertCircle size={18} className="text-amber-500 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Core Limitation</p>
-                    <p className="text-sm text-foreground/80 leading-relaxed">{item.limitation}</p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Lightbulb size={18} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">RAG Solution</p>
-                    <p className="text-sm text-emerald-900 leading-relaxed font-medium">{item.solution}</p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
         </div>
       </div>
     </div>
@@ -249,133 +216,71 @@ function Demo() {
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [result, setResult] = useState<null | typeof REPORT_DATA.comparisons[0]>(null);
-  const [searchStep, setSearchStep] = useState(0);
-
-  const steps = [
-    { label: "Retrieving chunks from top 10 papers...", icon: Database },
-    { label: "Applying Hybrid BM25 + Vector ranking...", icon: Search },
-    { label: "Reranking top 50 with Cross-Encoder...", icon: Activity },
-    { label: "Generating expert-grounded response...", icon: Bot }
-  ];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSearching(true);
     setResult(null);
-    setSearchStep(0);
     
-    // Cycle through steps
-    const interval = setInterval(() => {
-      setSearchStep(s => s + 1);
-    }, 800);
-
-    // Final result
+    // Simulate API delay
     setTimeout(() => {
-      clearInterval(interval);
-      
-      const lowercaseQuery = query.toLowerCase();
-      // Improved matching logic: search keywords and content
-      const match = REPORT_DATA.comparisons.find(c => {
-        const hasKeyword = c.keywords?.some(k => lowercaseQuery.includes(k.toLowerCase()));
-        const hasQueryMatch = lowercaseQuery.includes(c.query.toLowerCase().split(' ')[0]);
-        return hasKeyword || hasQueryMatch;
-      }) || REPORT_DATA.comparisons[0]; // Fallback to first if no match
+      // Find a matching query or just pick random for demo
+      const match = REPORT_DATA.comparisons.find(c => 
+        query.toLowerCase().includes(c.query.toLowerCase().split(' ')[0]) || 
+        query.toLowerCase().includes("chain") ||
+        query.toLowerCase().includes("llama")
+      ) || REPORT_DATA.comparisons[0];
       
       setResult(match);
       setIsSearching(false);
-    }, 3200);
+    }, 1500);
   };
 
   return (
-    <div className="max-w-4xl mx-auto mt-12">
-       <div className="text-center mb-12">
-         <h1 className="text-3xl font-serif font-medium text-foreground mb-4">Expert Research Assistant</h1>
-         <p className="text-muted-foreground font-light">Strictly grounded in the top 10 LLM research papers.</p>
-       </div>
+    <div className="max-w-2xl mx-auto mt-12 text-center">
+       <h1 className="text-3xl font-serif font-medium text-foreground mb-8">Interactive Playground</h1>
        
        <form onSubmit={handleSearch} className="relative mb-12">
          <input 
           type="text" 
-          placeholder="Ask about Chain-of-Thought, LLaMA scaling, or Constitutional AI..."
+          placeholder="Ask a question about the LLM papers..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full px-6 py-5 rounded-2xl border-2 border-border bg-white shadow-xl focus:ring-4 focus:ring-primary/5 focus:border-primary outline-none text-lg transition-all"
+          className="w-full px-6 py-4 rounded-full border border-border bg-white shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-lg"
          />
          <button 
           type="submit"
           disabled={!query || isSearching}
-          className="absolute right-3 top-3 bottom-3 px-8 bg-primary text-primary-foreground rounded-xl font-medium text-sm disabled:opacity-50 transition-all hover:bg-primary/90 shadow-lg active:scale-95"
+          className="absolute right-2 top-2 bottom-2 px-6 bg-primary text-primary-foreground rounded-full font-medium text-sm disabled:opacity-50 transition-all hover:bg-primary/90"
          >
-           {isSearching ? "Thinking..." : "Search Papers"}
+           {isSearching ? "Retrieving..." : "Generate"}
          </button>
        </form>
 
-       <AnimatePresence mode="wait">
-         {isSearching && (
-           <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center p-12 space-y-4"
-           >
-             <div className="flex gap-4">
-               {steps.map((step, idx) => {
-                 const Icon = step.icon;
-                 return (
-                   <motion.div 
-                    key={idx}
-                    animate={{ 
-                      scale: searchStep === idx ? 1.2 : 1,
-                      opacity: searchStep >= idx ? 1 : 0.3,
-                      backgroundColor: searchStep === idx ? "var(--color-primary)" : "transparent",
-                      color: searchStep === idx ? "white" : "inherit"
-                    }}
-                    className="w-10 h-10 rounded-full border border-border flex items-center justify-center"
-                   >
-                     <Icon size={18} />
-                   </motion.div>
-                 );
-               })}
-             </div>
-             <p className="text-sm font-mono text-muted-foreground animate-pulse">
-               {steps[searchStep]?.label || "Finalizing..."}
-             </p>
-           </motion.div>
-         )}
-
-         {result && !isSearching && (
-           <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-8"
-           >
-             <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-100 rounded-xl">
-               <ShieldCheck className="text-emerald-600" size={20} />
-               <p className="text-sm text-emerald-800 font-medium">
-                 Generating answer strictly based on retrieved context from {result.improved.source}.
-               </p>
-             </div>
-             <ComparisonCard item={result} />
-           </motion.div>
-         )}
-       </AnimatePresence>
-
-       {!isSearching && !result && (
-         <div className="mt-8">
-           <p className="text-center text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Sample Research Queries</p>
-           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-             {REPORT_DATA.comparisons.map(c => (
-               <button 
-                key={c.id}
-                onClick={() => setQuery(c.query)}
-                className="text-left px-4 py-3 bg-secondary/50 rounded-xl hover:bg-secondary hover:shadow-sm transition-all border border-transparent hover:border-border text-sm"
-               >
-                 {c.query}
-               </button>
-             ))}
-           </div>
-         </div>
+       {result && (
+         <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-left"
+         >
+           <ComparisonCard item={result} />
+         </motion.div>
        )}
+
+       <div className="mt-8 text-sm text-muted-foreground">
+         <p className="mb-2">Try asking:</p>
+         <div className="flex flex-wrap justify-center gap-2">
+           {REPORT_DATA.comparisons.map(c => (
+             <button 
+              key={c.id}
+              onClick={() => setQuery(c.query)}
+              className="px-3 py-1 bg-secondary rounded-full hover:bg-secondary/80 transition-colors"
+             >
+               {c.query.substring(0, 40)}...
+             </button>
+           ))}
+         </div>
+       </div>
     </div>
   );
 }
