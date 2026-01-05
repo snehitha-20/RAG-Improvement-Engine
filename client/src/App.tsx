@@ -272,11 +272,14 @@ function Demo() {
     // Final result
     setTimeout(() => {
       clearInterval(interval);
-      const match = REPORT_DATA.comparisons.find(c => 
-        query.toLowerCase().includes(c.query.toLowerCase().split(' ')[0]) || 
-        query.toLowerCase().includes("chain") ||
-        query.toLowerCase().includes("llama")
-      ) || REPORT_DATA.comparisons[0];
+      
+      const lowercaseQuery = query.toLowerCase();
+      // Improved matching logic: search keywords and content
+      const match = REPORT_DATA.comparisons.find(c => {
+        const hasKeyword = c.keywords?.some(k => lowercaseQuery.includes(k.toLowerCase()));
+        const hasQueryMatch = lowercaseQuery.includes(c.query.toLowerCase().split(' ')[0]);
+        return hasKeyword || hasQueryMatch;
+      }) || REPORT_DATA.comparisons[0]; // Fallback to first if no match
       
       setResult(match);
       setIsSearching(false);
